@@ -8,3 +8,4 @@ datos/estado/
 datos/estado_api.log
 datos/.api.pid
 datos/estado_notebook/
+.DS_Store
