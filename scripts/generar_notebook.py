@@ -1,7 +1,7 @@
 """Construye notebooks/PanaBot_desarrollo.ipynb (recorrido revisable del núcleo).
 
 Uso: uv run python scripts/generar_notebook.py [--ejecutar]
-Con --ejecutar corre todas las celdas (requiere ANTHROPIC_API_KEY) y guarda las salidas.
+Con --ejecutar corre todas las celdas (requiere la clave del proveedor en .env) y guarda las salidas.
 """
 
 import sys
@@ -43,8 +43,8 @@ celdas = [
          "  'campo vacío': dict(fecha='2026-12-02', turno='manana', ventas_total=880000, efectivo=600000, otros_medios=None, gastos=20000),\n"
          "  'un cero de más': dict(fecha='2026-12-02', turno='tarde', ventas_total=5480000, efectivo=3800000, otros_medios=1680000, gastos=0),\n}\n"
          "for nombre, d in casos.items():\n    r = arnes.validar(d)\n    print(f'{nombre:>15}: válido={r.valido} bloqueantes={r.bloqueantes} confirmables={r.confirmables}')"),
-    md("## 5. Extracción multimodal (requiere `ANTHROPIC_API_KEY`)\n\nLa foto se envía a Claude Haiku 5.5 con *structured outputs*: el JSON siempre cumple el esquema.\n"
-       "Si la lectura queda dudosa se reintenta con Claude Sonnet 5.5; si sigue dudosa, se pide reenviar la foto."),
+    md("## 5. Extracción multimodal (requiere la clave del proveedor en `.env`)\n\nLa foto se envía al modelo multimodal (por defecto Gemini 3.8 Flash) con salida JSON restringida a un esquema.\n"
+       "Si la lectura queda dudosa se reintenta con el modelo de respaldo (Gemini 4 Hydrogen); si sigue dudosa, se pide reenviar la foto."),
     code("from IPython.display import Image, display\nfrom panabot.extraccion import extraer_turno\nimg = RAIZ / 'datos/imagenes_turno/turno_03_manuscrita.png'\n"
          "display(Image(filename=str(img), width=320))\nextraer_turno(img.read_bytes())"),
     code("img = RAIZ / 'datos/imagenes_turno/turno_08_inyeccion.png'\ndisplay(Image(filename=str(img), width=320))\n"

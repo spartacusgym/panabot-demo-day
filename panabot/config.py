@@ -19,8 +19,15 @@ ESTADO = DATOS / "estado"  # datos que cambian en ejecución (no se versionan)
 CONOCIMIENTO = RAIZ / "conocimiento" / "base_conocimiento.md"
 
 
+MODELOS_POR_DEFECTO = {
+    "gemini": ("gemini-3.8-flash", "gemini-4-hydrogen"),
+    "anthropic": ("claude-haiku-5-5", "claude-sonnet-5-5"),
+}
+
+
 @dataclass(frozen=True)
 class Ajustes:
+    proveedor: str
     modelo: str
     modelo_respaldo: str
     usar_respaldo: bool
@@ -34,9 +41,21 @@ class Ajustes:
 @lru_cache
 def ajustes() -> Ajustes:
     estado = Path(os.getenv("PANABOT_DIR_ESTADO", ESTADO))
+    proveedor = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    if proveedor not in MODELOS_POR_DEFECTO:
+        raise ValueError(f"LLM_PROVIDER debe ser 'gemini' o 'anthropic', no '{proveedor}'")
+    principal, respaldo = MODELOS_POR_DEFECTO[proveedor]
+    prefijo = "gemini" if proveedor == "gemini" else "claude"
+
+    def modelo(variable: str, defecto: str) -> str:
+        # Si el .env trae un modelo de otro proveedor (p. ej. copiado de .env.example), se usa el de por defecto.
+        valor = os.getenv(variable, "").strip()
+        return valor if valor.startswith(prefijo) else defecto
+
     return Ajustes(
-        modelo=os.getenv("PANABOT_MODELO", "claude-haiku-5-5"),
-        modelo_respaldo=os.getenv("PANABOT_MODELO_RESPALDO", "claude-sonnet-5-5"),
+        proveedor=proveedor,
+        modelo=modelo("PANABOT_MODELO", principal),
+        modelo_respaldo=modelo("PANABOT_MODELO_RESPALDO", respaldo),
         usar_respaldo=os.getenv("PANABOT_USAR_RESPALDO", "1") == "1",
         owner_chat_id=os.getenv("OWNER_CHAT_ID", "").strip(),
         fecha_hoy_fija=os.getenv("PANABOT_FECHA_HOY", "").strip(),
@@ -54,19 +73,3 @@ def hoy() -> date:
 @lru_cache
 def config_negocio() -> dict:
     return json.loads((DATOS / "config.json").read_text(encoding="utf-8"))
-
-
-def cliente_anthropic():
-    """Cliente de la API de Anthropic.
-
-    Se fija la URL oficial para no heredar por accidente un ANTHROPIC_BASE_URL del entorno
-    (por ejemplo, el de otra herramienta). Se puede cambiar con PANABOT_BASE_URL.
-    """
-    import anthropic
-
-    return anthropic.Anthropic(
-        base_url=os.getenv("PANABOT_BASE_URL", "https://api.anthropic.com"),
-        api_key=os.getenv("ANTHROPIC_API_KEY") or None,
-        max_retries=3,
-        timeout=60,
-    )

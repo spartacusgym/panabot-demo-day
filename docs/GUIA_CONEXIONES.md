@@ -6,7 +6,7 @@ Tiempo estimado: 20 a 30 minutos la primera vez. Todo se hace desde la carpeta `
 
 | Qué | Para qué | Dónde queda |
 |---|---|---|
-| Clave de API de Anthropic | Leer la foto y responder | `.env` → `ANTHROPIC_API_KEY` |
+| Clave de API de Gemini | Leer la foto y responder | `.env` → `LLM_PROVIDER=gemini` y `GEMINI_API_KEY` |
 | Bot de Telegram (BotFather) | Canal de la demo | `.env` → `TELEGRAM_BOT_TOKEN` y credencial en N8N |
 | Tu ID de chat | Que el bot te reconozca como dueño | `.env` → `OWNER_CHAT_ID` |
 | N8N + túnel HTTPS | Orquestar el canal (Telegram exige webhook HTTPS) | `docker-compose.n8n.yml` |
@@ -14,11 +14,11 @@ Tiempo estimado: 20 a 30 minutos la primera vez. Todo se hace desde la carpeta `
 
 El archivo `.env` nunca se sube al repositorio (está en `.gitignore`).
 
-## Paso 1. Clave de API de Anthropic
+## Paso 1. Clave de API de Gemini (gratis)
 
-1. Entra a https://console.anthropic.com/settings/keys y crea una clave (por ejemplo "panabot-demo").
-2. Carga unos dólares de crédito si la cuenta es nueva. Con Haiku 5.5 la evaluación completa cuesta centavos.
-3. Crea tu archivo de entorno y pega la clave:
+1. Entra a https://aistudio.google.com/apikey con tu cuenta de Google y pulsa **Create API key**.
+2. La capa gratuita alcanza para la demo y la evaluación. Ten en cuenta que en la capa gratuita Google puede usar los datos para mejorar sus productos; por eso todo el proyecto usa datos ficticios.
+3. Crea tu archivo de entorno:
 
 ```bash
 cp .env.example .env
@@ -27,6 +27,17 @@ cp .env.example .env
 ```bash
 open -e .env
 ```
+
+4. Agrega (o cambia) estas líneas en `.env`:
+
+```
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=tu_clave_de_google_ai_studio
+PANABOT_MODELO=gemini-3.8-flash
+PANABOT_MODELO_RESPALDO=gemini-4-hydrogen
+```
+
+Si alguna vez quieres usar Claude, cambia a `LLM_PROVIDER=anthropic`, pon `ANTHROPIC_API_KEY` y borra las dos líneas de `PANABOT_MODELO` (toma Haiku 5.5 y Sonnet 5.5 por defecto).
 
 ## Paso 2. Crear el bot con BotFather
 
@@ -142,7 +153,7 @@ Extra si te sobra tiempo: la foto `turno_05_no_cuadra.png` muestra el arnés (av
 |---|---|
 | El bot no responde | En N8N revisa **Executions**. Si no hay ejecuciones, desactiva y activa el flujo (el túnel cambió de URL) |
 | Error de conexión en el nodo "PanaBot: ..." | La API no está corriendo: `curl http://localhost:8010/salud`. Vuelve a correr `./scripts/iniciar_demo.sh` |
-| "No pude procesar la foto" | Revisa `datos/estado_api.log`; casi siempre es la clave de API o falta de crédito |
+| "No pude procesar la foto" | Revisa `datos/estado_api.log`; casi siempre es la clave de API o el límite por minuto de la capa gratuita (espera un minuto) |
 | Dice "ya está registrado" | Corriste la demo antes: `uv run python scripts/reiniciar_demo.py` |
 | Dice "la fecha está en el futuro" | Falta `PANABOT_FECHA_HOY=2026-12-02` en `.env`; reinicia la API |
 | Te trata como empleado | `OWNER_CHAT_ID` no coincide con tu ID o activaste `/modo empleado` |

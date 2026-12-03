@@ -1,4 +1,4 @@
-"""Opcional: compara un SLM local (Ollama) contra Claude en preguntas de texto con RAG.
+"""Opcional: compara un SLM local (Ollama) contra el modelo en la nube (Gemini o Claude) con RAG.
 
 Solo texto: un SLM de 1B a 4B no lee de forma confiable la foto del formato, por eso la extracción
 queda en el modelo multimodal por API. Esta comparación sirve para justificar en el video la
@@ -27,7 +27,8 @@ sys.path.insert(0, str(RAIZ / "evaluacion"))
 
 from correr_evaluacion import juez  # noqa: E402
 from panabot import rag  # noqa: E402
-from panabot.config import ajustes, cliente_anthropic  # noqa: E402
+from panabot.config import ajustes  # noqa: E402
+from panabot.proveedores import proveedor  # noqa: E402
 
 SISTEMA = ("Eres el asistente de la Panadería La Espiga Dorada. Responde en español, corto, SOLO con la información "
            "del CONTEXTO. Si no está, di que no lo sabes. Si la pregunta no es sobre la panadería, recházala amablemente.")
@@ -55,12 +56,9 @@ def local(modelo: str, pregunta: str) -> str:
     return r.json()["message"]["content"]
 
 
-def claude(pregunta: str) -> str:
-    r = cliente_anthropic().messages.create(
-        model=ajustes().modelo, max_tokens=2000, system=SISTEMA, output_config={"effort": "low"},
-        messages=[{"role": "user", "content": f"CONTEXTO:\n{contexto(pregunta)}\n\nPREGUNTA: {pregunta}"}],
-    )
-    return "".join(b.text for b in r.content if b.type == "text")
+def nube(pregunta: str) -> str:
+    texto, _ = proveedor().agente(ajustes().modelo, SISTEMA, [], f"CONTEXTO:\n{contexto(pregunta)}", f"PREGUNTA: {pregunta}", [], lambda n, e: {})
+    return texto
 
 
 def main() -> None:
@@ -69,14 +67,14 @@ def main() -> None:
     args = ap.parse_args()
     filas = []
     for pregunta, criterio in PREGUNTAS:
-        for nombre, fn in ((args.modelo_local, lambda p: local(args.modelo_local, p)), (ajustes().modelo, claude)):
+        for nombre, fn in ((args.modelo_local, lambda p: local(args.modelo_local, p)), (ajustes().modelo, nube)):
             t0 = time.perf_counter()
             resp = fn(pregunta)
             seg = time.perf_counter() - t0
             v = juez(pregunta, resp, criterio)
             filas.append({"modelo": nombre, "pregunta": pregunta, "ok": v["cumple"], "segundos": round(seg, 1), "respuesta": resp})
             print(f"{nombre:>20} | {'OK ' if v['cumple'] else 'FALLA'} | {seg:4.1f}s | {pregunta}")
-    md = ["# Comparación SLM local vs Claude (texto + RAG)", "", "| Modelo | Aciertos | Latencia media |", "|---|---|---|"]
+    md = ["# Comparación SLM local vs modelo en la nube (texto + RAG)", "", "| Modelo | Aciertos | Latencia media |", "|---|---|---|"]
     for m in dict.fromkeys(f["modelo"] for f in filas):
         fs = [f for f in filas if f["modelo"] == m]
         md.append(f"| {m} | {sum(f['ok'] for f in fs)}/{len(fs)} | {sum(f['segundos'] for f in fs) / len(fs):.1f} s |")

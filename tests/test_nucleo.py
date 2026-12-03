@@ -145,3 +145,25 @@ def test_solo_dueno_cambia_modo():
     assert servicio.rol_de("111") == "empleado"
     servicio.manejar_mensaje("111", texto="/modo dueño")
     assert servicio.rol_de("111") == "dueno"
+
+
+def test_proveedor_por_defecto_es_gemini(monkeypatch):
+    from panabot import config
+
+    for var in ("LLM_PROVIDER", "PANABOT_MODELO", "PANABOT_MODELO_RESPALDO"):
+        monkeypatch.delenv(var, raising=False)
+    config.ajustes.cache_clear()
+    a = config.ajustes()
+    assert (a.proveedor, a.modelo, a.modelo_respaldo) == ("gemini", "gemini-3.8-flash", "gemini-4-hydrogen")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    config.ajustes.cache_clear()
+    assert config.ajustes().modelo == "claude-haiku-5-5"
+
+
+def test_modelo_de_otro_proveedor_se_ignora(monkeypatch):
+    from panabot import config
+
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("PANABOT_MODELO", "claude-haiku-5-5")
+    config.ajustes.cache_clear()
+    assert config.ajustes().modelo == "gemini-3.8-flash"

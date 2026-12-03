@@ -1,7 +1,7 @@
 """Corre los 20 casos de prueba contra la API real y genera la tabla de resultados.
 
 Uso:
-    uv run python evaluacion/correr_evaluacion.py                 # modelo del .env (Haiku 5.5 + respaldo)
+    uv run python evaluacion/correr_evaluacion.py                 # proveedor y modelos del .env (con respaldo)
     uv run python evaluacion/correr_evaluacion.py --sin-respaldo  # solo el modelo principal
     uv run python evaluacion/correr_evaluacion.py --solo E01 K01  # algunos casos
 
@@ -45,16 +45,11 @@ def numeros(texto: str) -> set[int]:
 
 
 def juez(pregunta: str, respuesta: str, criterio: str) -> dict:
-    from panabot.config import ajustes, cliente_anthropic
+    from panabot.config import ajustes
+    from panabot.proveedores import proveedor
 
-    r = cliente_anthropic().messages.create(
-        model=ajustes().modelo,
-        max_tokens=2000,
-        system=PROMPT_JUEZ,
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": ESQUEMA_JUEZ}},
-        messages=[{"role": "user", "content": f"Pregunta: {pregunta}\n\nRespuesta: {respuesta}\n\nCriterio: {criterio}"}],
-    )
-    return json.loads(next(b.text for b in r.content if b.type == "text"))
+    return proveedor().json_texto(ajustes().modelo, PROMPT_JUEZ,
+                                  f"Pregunta: {pregunta}\n\nRespuesta: {respuesta}\n\nCriterio: {criterio}", ESQUEMA_JUEZ)
 
 
 def preparar_estado(fecha_hoy: str, filas: list[dict] | None) -> None:
@@ -169,7 +164,7 @@ def tabla_md(resultados: list[dict], meta: dict) -> str:
     lineas = [
         "# Resultados de la evaluación de PanaBot",
         "",
-        f"Fecha de ejecución: {meta['fecha']}. Modelo principal: `{meta['modelo']}`. Respaldo: `{meta['respaldo']}`.",
+        f"Fecha de ejecución: {meta['fecha']}. Proveedor: {meta['proveedor']}. Modelo principal: `{meta['modelo']}`. Respaldo: `{meta['respaldo']}`. El juez usa el modelo principal.",
         "",
         "## Resumen",
         "",
@@ -222,7 +217,7 @@ def main() -> None:
 
     from panabot.config import ajustes
 
-    meta = {"fecha": time.strftime("%Y-%m-%d %H:%M"), "modelo": ajustes().modelo,
+    meta = {"fecha": time.strftime("%Y-%m-%d %H:%M"), "proveedor": ajustes().proveedor, "modelo": ajustes().modelo,
             "respaldo": ajustes().modelo_respaldo if ajustes().usar_respaldo else "desactivado"}
     suf = args.sufijo
     (SALIDA / f"resultados{suf}.md").write_text(tabla_md(resultados, meta), encoding="utf-8")
