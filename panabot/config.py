@@ -20,7 +20,7 @@ CONOCIMIENTO = RAIZ / "conocimiento" / "base_conocimiento.md"
 
 
 MODELOS_POR_DEFECTO = {
-    "gemini": ("gemini-3.8-flash", "gemini-4-hydrogen"),
+    "gemini": ("gemini-3.5-flash-lite", "gemini-4-hydrogen"),
     "anthropic": ("claude-haiku-5-5", "claude-sonnet-5-5"),
 }
 

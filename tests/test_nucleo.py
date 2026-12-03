@@ -154,7 +154,7 @@ def test_proveedor_por_defecto_es_gemini(monkeypatch):
         monkeypatch.delenv(var, raising=False)
     config.ajustes.cache_clear()
     a = config.ajustes()
-    assert (a.proveedor, a.modelo, a.modelo_respaldo) == ("gemini", "gemini-3.8-flash", "gemini-4-hydrogen")
+    assert (a.proveedor, a.modelo, a.modelo_respaldo) == ("gemini", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
     monkeypatch.setenv("LLM_PROVIDER", "anthropic")
     config.ajustes.cache_clear()
     assert config.ajustes().modelo == "claude-haiku-5-5"
@@ -166,4 +166,16 @@ def test_modelo_de_otro_proveedor_se_ignora(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "gemini")
     monkeypatch.setenv("PANABOT_MODELO", "claude-haiku-5-5")
     config.ajustes.cache_clear()
-    assert config.ajustes().modelo == "gemini-3.8-flash"
+    assert config.ajustes().modelo == "gemini-3.5-flash-lite"
+
+
+def test_control_de_nitidez_separa_borrosa():
+    from pathlib import Path
+
+    from panabot.extraccion import UMBRAL_NITIDEZ, nitidez, preparar_imagen
+
+    imgs = Path(__file__).resolve().parents[1] / "datos" / "imagenes_turno"
+    valor = lambda f: nitidez(preparar_imagen((imgs / f).read_bytes())[0])
+    assert valor("turno_06_borrosa.png") < UMBRAL_NITIDEZ
+    for f in ("turno_01_nitida_manana.png", "turno_04_inclinada.png", "turno_07_poca_luz.png"):
+        assert valor(f) > UMBRAL_NITIDEZ

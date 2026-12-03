@@ -144,7 +144,11 @@ def manejar_texto(chat_id: str, texto: str) -> dict:
         almacen.bitacora("pendiente_descartado", chat_id=chat_id)
         return _salida("Descartado. No guardé nada. Puedes reenviar la foto cuando quieras.", chat_id, rol)
 
-    salida = agente.responder(t, rol, chat_id)
+    try:
+        salida = agente.responder(t, rol, chat_id)
+    except Exception as e:  # noqa: BLE001 - el modelo no está disponible: se avisa sin filtrar detalles
+        almacen.bitacora("error_agente", chat_id=chat_id, error=repr(e))
+        return _salida("El servicio de IA está saturado en este momento. Intenta de nuevo en unos segundos.", chat_id, rol, error=True)
     guardados = [h["salida"] for h in salida["herramientas"] if h["nombre"] == "registrar_turno" and h["salida"].get("guardado")]
     alerta = None
     if guardados and rol != "dueno":

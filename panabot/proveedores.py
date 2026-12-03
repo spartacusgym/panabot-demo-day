@@ -29,9 +29,39 @@ class Gemini:
 
     def __init__(self) -> None:
         from google import genai
+        from google.genai import types
 
         clave = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-        self.cliente = genai.Client(api_key=clave)
+        # Sin reintentos internos del SDK (hacen esperar minutos): la cadena de modelos de _generar
+        # cambia rápido a otro modelo si uno está saturado. Tiempo máximo por llamada: 45 s.
+        self.cliente = genai.Client(api_key=clave, http_options=types.HttpOptions(
+            timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)))
+        self.ultimo_modelo = None
+
+    # Modelo de emergencia, rápido y con alta disponibilidad, si el elegido está saturado (503/429).
+    EMERGENCIA = "gemini-3.5-flash-lite"
+    ALTERNOS = ("gemini-3.6-flash", "gemini-3.1-flash-lite")
+
+    def _generar(self, modelo: str, contents, config):
+        """generate_content con resiliencia: reintenta y, si el modelo está saturado, pasa al siguiente."""
+        import time
+
+        from google.genai import errors
+
+        cadena = list(dict.fromkeys([modelo, self.EMERGENCIA, *self.ALTERNOS, ajustes().modelo_respaldo]))
+        ultimo_error = None
+        for m in cadena:
+            for _ in range(2):
+                try:
+                    resp = self.cliente.models.generate_content(model=m, contents=contents, config=config)
+                    self.ultimo_modelo = m
+                    return resp
+                except errors.APIError as e:
+                    if getattr(e, "code", None) not in (429, 500, 503, 504):
+                        raise
+                    ultimo_error = e
+                    time.sleep(0.5)
+        raise ultimo_error
 
     @staticmethod
     def _config(**kw):
@@ -42,20 +72,21 @@ class Gemini:
     def json_con_imagen(self, modelo: str, imagen: bytes, mime: str, sistema: str, instruccion: str, esquema: dict) -> dict:
         from google.genai import types
 
-        resp = self.cliente.models.generate_content(
-            model=modelo,
-            contents=[types.Part.from_bytes(data=imagen, mime_type=mime), instruccion],
-            config=self._config(system_instruction=sistema, response_mime_type="application/json", response_json_schema=esquema),
+        resp = self._generar(
+            modelo,
+            [types.Part.from_bytes(data=imagen, mime_type=mime), instruccion],
+            self._config(system_instruction=sistema, response_mime_type="application/json", response_json_schema=esquema),
         )
         uso = resp.usage_metadata
         datos = json.loads(resp.text)
         datos["_tokens"] = {"entrada": getattr(uso, "prompt_token_count", None), "salida": getattr(uso, "candidates_token_count", None)}
+        datos["_modelo_usado"] = self.ultimo_modelo
         return datos
 
     def json_texto(self, modelo: str, sistema: str, texto: str, esquema: dict) -> dict:
-        resp = self.cliente.models.generate_content(
-            model=modelo, contents=texto,
-            config=self._config(system_instruction=sistema, response_mime_type="application/json", response_json_schema=esquema),
+        resp = self._generar(
+            modelo, texto,
+            self._config(system_instruction=sistema, response_mime_type="application/json", response_json_schema=esquema),
         )
         return json.loads(resp.text)
 
@@ -74,7 +105,7 @@ class Gemini:
         usadas: list[dict] = []
         resp = None
         for _ in range(max_iter):
-            resp = self.cliente.models.generate_content(model=modelo, contents=contenidos, config=config)
+            resp = self._generar(modelo, contenidos, config)
             llamadas = resp.function_calls or []
             if not llamadas:
                 break
