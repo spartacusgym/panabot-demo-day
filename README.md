@@ -94,5 +94,5 @@ n8n/                     flujo importable de N8N
 notebooks/               recorrido revisable del núcleo
 scripts/                 generadores de datos, flujo y notebook; inicio y reinicio de la demo; bot plan B
 tests/                   pruebas unitarias sin API
-docs/                    guía de conexiones y guion de la demo
+docs/                    guía de conexiones, guion del video y ficha técnica
 ```
