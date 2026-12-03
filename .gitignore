@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+datos/estado/
+.pytest_cache/
+datos/estado_api.log
+datos/.api.pid
+datos/estado_notebook/

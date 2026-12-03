@@ -1,0 +1,30 @@
+# N8N para la demo, reutilizando tu volumen existente "n8n_data" (tus flujos y tu usuario se conservan).
+# WEBHOOK_URL debe ser la URL pública HTTPS del túnel; scripts/iniciar_demo.sh la completa sola.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: panabot-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - N8N_PROXY_HOPS=1
+      - GENERIC_TIMEZONE=America/Bogota
+      - TZ=America/Bogota
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  tunel:
+    image: cloudflare/cloudflared:latest
+    container_name: panabot-tunel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://host.docker.internal:5678
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  n8n_data:
+    external: true

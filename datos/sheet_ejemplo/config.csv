@@ -1,0 +1,12 @@
+clave,valor
+gasto_fijo_arriendo,2200000
+gasto_fijo_nomina_y_prestaciones,7800000
+gasto_fijo_servicios_publicos,950000
+gasto_fijo_internet_y_telefono,120000
+gasto_fijo_contador,400000
+gasto_fijo_mantenimiento_equipos,300000
+gasto_fijo_cuota_credito_horno,650000
+total_gastos_fijos_mensuales,12420000
+dias_operacion_mes,30
+margen_bruto,0.45
+tolerancia_cuadre,1000

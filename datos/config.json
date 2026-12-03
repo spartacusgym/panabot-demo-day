@@ -1,0 +1,20 @@
+{
+  "negocio": "Panadería La Espiga Dorada (ficticia)",
+  "moneda": "COP",
+  "dias_operacion_mes": 30,
+  "margen_bruto": 0.45,
+  "gastos_fijos_mensuales": {
+    "arriendo": 2200000,
+    "nomina_y_prestaciones": 7800000,
+    "servicios_publicos": 950000,
+    "internet_y_telefono": 120000,
+    "contador": 400000,
+    "mantenimiento_equipos": 300000,
+    "cuota_credito_horno": 650000
+  },
+  "tolerancia_cuadre": 1000,
+  "roles": {
+    "dueno": "consulta finanzas, registra turnos, consulta conocimiento",
+    "empleado": "registra turnos, consulta conocimiento"
+  }
+}

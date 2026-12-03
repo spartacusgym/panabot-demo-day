@@ -1,0 +1,428 @@
+{
+  "id": "PanaBotDemoDay01",
+  "name": "PanaBot - Telegram (Demo Day)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true,
+          "imageSize": "large"
+        }
+      },
+      "id": "a07ce97a-e4a7-5730-ae6f-048b7a2f10d3",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "action": "typing"
+      },
+      "id": "0e317a01-5b39-57c4-b20f-f8a3b5a60645",
+      "name": "Escribiendo...",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2ba2e2f7-f8cc-5e84-b50f-08b045072026",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.photo !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "14ef3fa0-16cc-5407-8095-e5dc090abdd2",
+      "name": "¿Es foto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/mensaje",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "imagen",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "9fd6c0f7-2b75-5767-98fe-afffae555951",
+      "name": "PanaBot: foto de turno",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/mensaje",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $('Telegram Trigger').item.json.message.text || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "372c6cc1-3b25-5c2b-a6e6-ee5e89d860fd",
+      "name": "PanaBot: mensaje de texto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.respuesta }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c1258384-9099-526a-892b-97698bd5f9aa",
+      "name": "Responder en el chat",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fd1e33b5-3684-504d-ac7c-655c09cf1c84",
+              "leftValue": "={{ !!$('Respuesta API').item.json.alerta_dueno }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "35873625-b061-5807-8bbf-156612952759",
+      "name": "¿Alerta para el dueño?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Respuesta API').item.json.owner_chat_id }}",
+        "text": "={{ $('Respuesta API').item.json.alerta_dueno }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "70fa74f7-2749-5b98-9fa0-41709348b9d0",
+      "name": "Alertar al dueño",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a7e01962-bd6d-5588-853e-12635246f0cb",
+              "leftValue": "={{ !!$('Respuesta API').item.json.guardado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8190e52f-d4fc-52c3-b4e3-5e36a543eed0",
+      "name": "¿Guardó un turno?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Respuesta API').item.json.turno;\nreturn [{ json: t }];"
+      },
+      "id": "6b7d2e0e-5abe-52b0-abed-fe4fe5241e2e",
+      "name": "Fila para Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "turnos"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "99a3dc82-34ed-5ebc-9b5e-a365de9cd532",
+      "name": "Google Sheets (opcional)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        420
+      ],
+      "disabled": true,
+      "notes": "Opcional: espeja cada turno guardado en Google Sheets. Actívalo tras conectar tu cuenta."
+    },
+    {
+      "parameters": {},
+      "id": "6349415c-7af4-5c1d-ae43-0c3c50b4892e",
+      "name": "Respuesta API",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        600,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Escribiendo...",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Es foto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es foto?": {
+      "main": [
+        [
+          {
+            "node": "PanaBot: foto de turno",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PanaBot: mensaje de texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PanaBot: foto de turno": {
+      "main": [
+        [
+          {
+            "node": "Respuesta API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PanaBot: mensaje de texto": {
+      "main": [
+        [
+          {
+            "node": "Respuesta API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta API": {
+      "main": [
+        [
+          {
+            "node": "Responder en el chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder en el chat": {
+      "main": [
+        [
+          {
+            "node": "¿Alerta para el dueño?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Guardó un turno?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Alerta para el dueño?": {
+      "main": [
+        [
+          {
+            "node": "Alertar al dueño",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "¿Guardó un turno?": {
+      "main": [
+        [
+          {
+            "node": "Fila para Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fila para Sheets": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets (opcional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

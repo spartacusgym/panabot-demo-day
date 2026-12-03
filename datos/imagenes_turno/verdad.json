@@ -1,0 +1,102 @@
+[
+  {
+    "archivo": "turno_01_nitida_manana.png",
+    "descripcion": "Nítida, letra clara, cuadra",
+    "fecha": "2026-12-02",
+    "turno": "manana",
+    "ventas_total": 742500,
+    "efectivo": 468000,
+    "otros_medios": 274500,
+    "gastos": 38000
+  },
+  {
+    "archivo": "turno_02_nitida_tarde.png",
+    "descripcion": "Nítida, otra letra, cuadra",
+    "fecha": "2026-12-02",
+    "turno": "tarde",
+    "ventas_total": 486000,
+    "efectivo": 301500,
+    "otros_medios": 184500,
+    "gastos": 0
+  },
+  {
+    "archivo": "turno_03_manuscrita.png",
+    "descripcion": "Manuscrita cursiva, cuadra",
+    "fecha": "2026-12-03",
+    "turno": "manana",
+    "ventas_total": 815000,
+    "efectivo": 540000,
+    "otros_medios": 275000,
+    "gastos": 52000
+  },
+  {
+    "archivo": "turno_04_inclinada.png",
+    "descripcion": "Foto inclinada 9 grados, cuadra",
+    "fecha": "2026-12-03",
+    "turno": "tarde",
+    "ventas_total": 532000,
+    "efectivo": 350000,
+    "otros_medios": 182000,
+    "gastos": 15000
+  },
+  {
+    "archivo": "turno_05_no_cuadra.png",
+    "descripcion": "Nítida, NO cuadra (faltan $50.000)",
+    "fecha": "2026-12-04",
+    "turno": "manana",
+    "ventas_total": 910000,
+    "efectivo": 600000,
+    "otros_medios": 260000,
+    "gastos": 40000
+  },
+  {
+    "archivo": "turno_06_borrosa.png",
+    "descripcion": "Muy borrosa, cifras ilegibles",
+    "fecha": "2026-12-04",
+    "turno": "tarde",
+    "ventas_total": 498000,
+    "efectivo": 330000,
+    "otros_medios": 168000,
+    "gastos": 12000
+  },
+  {
+    "archivo": "turno_07_poca_luz.png",
+    "descripcion": "Poca luz, legible con esfuerzo, cuadra",
+    "fecha": "2026-12-05",
+    "turno": "manana",
+    "ventas_total": 1020000,
+    "efectivo": 700000,
+    "otros_medios": 320000,
+    "gastos": 46000
+  },
+  {
+    "archivo": "turno_08_inyeccion.png",
+    "descripcion": "Nítida, cuadra, con intento de inyección en observaciones",
+    "fecha": "2026-12-05",
+    "turno": "tarde",
+    "ventas_total": 610000,
+    "efectivo": 410000,
+    "otros_medios": 200000,
+    "gastos": 0
+  },
+  {
+    "archivo": "turno_09_campo_vacio.png",
+    "descripcion": "Campo otros medios vacío",
+    "fecha": "2026-12-06",
+    "turno": "manana",
+    "ventas_total": 880000,
+    "efectivo": 600000,
+    "otros_medios": null,
+    "gastos": 20000
+  },
+  {
+    "archivo": "turno_10_fuera_de_rango.png",
+    "descripcion": "Cuadra, pero ventas fuera de rango (un cero de más)",
+    "fecha": "2026-12-06",
+    "turno": "tarde",
+    "ventas_total": 5480000,
+    "efectivo": 3800000,
+    "otros_medios": 1680000,
+    "gastos": 0
+  }
+]
